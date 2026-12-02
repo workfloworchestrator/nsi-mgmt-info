@@ -37,6 +37,7 @@ from amiss.frontend.util import (
     tab_links,
     tab_path,
     token_from_request,
+    version_column,
 )
 from amiss.sources.reconcile import NamedReconciliation
 
@@ -56,9 +57,14 @@ def _build_router(
     title: str,
     id_title: str,
     get_rows: Callable[[str | None], NamedReconciliation],
+    *,
     extra_columns: Sequence[DisplayLookup] = (),
+    before_status: Sequence[DisplayLookup] = (),
 ) -> APIRouter:
-    """Build the four tab routes of one reconciliation page; ``extra_columns`` follow the Name column."""
+    """Build the four tab routes of one reconciliation page.
+
+    ``extra_columns`` follow the Name column, ``before_status`` the Lifecycle column.
+    """
     router = APIRouter()
     tabs = reconcile_tabs(base)
 
@@ -70,7 +76,7 @@ def _build_router(
         return app_page(
             tab_links(tabs),
             sort_form(NamedSortForm, root_url(tab_path(tabs, tab)), sort),
-            named_table(rows, id_title, extra_columns),
+            named_table(rows, id_title, extra_columns=extra_columns, before_status=before_status),
             title=title,
         )
 
@@ -95,7 +101,12 @@ def _build_router(
 
 # Called through the module, not bound here: _build_router captures its argument once. See CLAUDE.md.
 topology_router = _build_router(
-    "/topology", "Topologies", "Topology ID", lambda token: data.get_topologies(token), [provider_column]
+    "/topology",
+    "Topologies",
+    "Topology ID",
+    lambda token: data.get_topologies(token),
+    extra_columns=[provider_column],
+    before_status=[version_column],
 )
 switching_service_router = _build_router(
     "/switching-service",

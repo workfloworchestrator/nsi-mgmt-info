@@ -20,6 +20,7 @@ failed source apart from an empty one.
 """
 
 import json
+from datetime import UTC, datetime
 
 import structlog
 
@@ -62,9 +63,25 @@ def _to_dds_sdp(item: dict) -> DdsSdp | None:
     return DdsSdp(stp_a_id=stp_a, stp_z_id=stp_z) if stp_a and stp_z else None
 
 
+def _version_date(value: object) -> str | None:
+    """Format a DDS document version as 'YYYY-MM-DD HH:MM:SS' UTC; ``None`` unless it is a date-time.
+
+    A value without a zone is read as UTC.
+    """
+    if not isinstance(value, str) or "T" not in value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value)
+        return parsed.replace(tzinfo=parsed.tzinfo or UTC).astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S")
+    except (ValueError, OverflowError):  # astimezone overflows at the ends of the date range
+        return None
+
+
 def _to_dds_named(item: dict) -> DdsNamed | None:
     object_id = item.get("id")
-    return DdsNamed(object_id=object_id, name=item.get("name")) if object_id else None
+    if not object_id:
+        return None
+    return DdsNamed(object_id=object_id, name=item.get("name"), version=_version_date(item.get("version")))
 
 
 def _fetch_named(raw: bytes | None, what: str) -> list[DdsNamed] | None:

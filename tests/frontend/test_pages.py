@@ -884,8 +884,25 @@ def test_topology_list_links_the_provider():
     assert "/providers/{provider_nsa}/" in str(table["columns"])
 
 
-def test_switching_service_list_has_no_provider_column():
-    with patch("amiss.data.get_switching_services", return_value=NamedReconciliation(rows=[])):
-        page = client.get("/api/switching-service").json()
+@pytest.mark.parametrize(
+    ("path", "accessor", "after_the_name"),
+    [
+        pytest.param(
+            "/api/topology",
+            "get_topologies",
+            ["provider_name", "wfo_status", "version", "status"],
+            id="topology-adds-provider-and-version",
+        ),
+        pytest.param(
+            "/api/switching-service",
+            "get_switching_services",
+            ["wfo_status", "status"],
+            id="switching-service-has-neither",
+        ),
+    ],
+)
+def test_inventory_columns_after_the_name(path, accessor, after_the_name):
+    with patch(f"amiss.data.{accessor}", return_value=NamedReconciliation(rows=[])):
+        page = client.get(path).json()
     table = next(n for n in _walk(page) if n.get("type") == "Table")
-    assert "provider_name" not in str(table["columns"])
+    assert [column["field"] for column in table["columns"]][3:] == after_the_name

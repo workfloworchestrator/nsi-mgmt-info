@@ -221,6 +221,7 @@ def _linked(field: str, path: str, title: str | None = None) -> DisplayLookup:
 
 
 provider_column = _linked("provider_name", "/providers/{provider_nsa}/", "Provider")
+version_column = DisplayLookup(field="version", title="DDS version (UTC)")
 
 
 def circuit_table(circuits: list[CircuitRow]) -> c.Table:
@@ -241,7 +242,13 @@ def circuit_table(circuits: list[CircuitRow]) -> c.Table:
     )
 
 
-def named_table(rows: list[NamedRow], id_title: str, extra_columns: Sequence[DisplayLookup] = ()) -> c.Table:
+def named_table(
+    rows: list[NamedRow],
+    id_title: str,
+    *,
+    extra_columns: Sequence[DisplayLookup] = (),
+    before_status: Sequence[DisplayLookup] = (),
+) -> c.Table:
     return c.Table(
         data_model=NamedRow,
         data=rows,
@@ -251,6 +258,7 @@ def named_table(rows: list[NamedRow], id_title: str, extra_columns: Sequence[Dis
             DisplayLookup(field="description", title="Name"),
             *extra_columns,
             DisplayLookup(field="wfo_status", title="Lifecycle"),
+            *before_status,
             DisplayLookup(field="status"),
         ],
         class_name="+ small",

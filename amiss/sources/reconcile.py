@@ -112,6 +112,7 @@ class DdsNamed(BaseModel):
 
     object_id: str
     name: str | None = None
+    version: str | None = None  # 'YYYY-MM-DD HH:MM:SS' UTC, see _version_date
 
 
 class NamedRow(BaseModel):
@@ -121,6 +122,7 @@ class NamedRow(BaseModel):
     object_id: str | None = None
     description: str | None = None
     wfo_status: str | None = None
+    version: str | None = None
     status: ReconcileStatus
     provider_nsa: str | None = None  # the uPA serving this network, where the aggregator peers with one
     provider_name: str | None = None
@@ -222,6 +224,7 @@ def _named_row(nid: str, wfo_by_id: dict[str, NamedSub], dds_by_id: dict[str, Dd
         # The WFO name wins: renaming via modify is deliberate, not drift.
         description=(wfo.name if wfo else None) or (dds.name if dds else None),
         wfo_status=wfo.status if wfo else None,
+        version=dds.version if dds else None,
         status=_status(wfo is not None, dds is not None),
     )
 

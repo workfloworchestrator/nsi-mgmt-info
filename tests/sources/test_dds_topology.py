@@ -60,3 +60,25 @@ def test_fetch_dds_stps_none_on_failure(raw):
 def test_fetch_dds_sdps_none_on_failure(raw):
     with patch.object(dds_topology, "get_dds_proxy_sdps", return_value=raw):
         assert dds_topology.fetch_dds_sdps() is None
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [
+        pytest.param("2026-12-02T09:17:49Z", "2026-12-02 09:17:49", id="utc"),
+        pytest.param("2026-12-02T10:17:49+01:00", "2026-12-02 09:17:49", id="other-offset-converted-to-utc"),
+        pytest.param("2026-12-02T09:17:49.123456Z", "2026-12-02 09:17:49", id="fraction-dropped"),
+        pytest.param("2026-12-02T09:17:49", "2026-12-02 09:17:49", id="no-zone-is-utc"),
+        pytest.param("0001-01-01T00:00:00+01:00", None, id="below-the-range-once-in-utc"),
+        pytest.param("2026-13-45T00:00:00", None, id="not-a-valid-date-time"),
+        pytest.param("20261202", None, id="date-digits-are-a-number-not-a-time"),
+        pytest.param("2026-12-02", None, id="date-without-time"),
+        pytest.param(42, None, id="json-number"),
+        pytest.param(None, None, id="null"),
+    ],
+)
+def test_fetch_dds_topologies_gives_the_version_only_when_it_is_a_date_time(version, expected):
+    raw = json.dumps([{"id": "urn:ogf:network:dom:2026:topo", "name": "Topo", "version": version}]).encode()
+    with patch.object(dds_topology, "get_dds_proxy_topologies", return_value=raw):
+        topologies = dds_topology.fetch_dds_topologies()
+    assert [(t.object_id, t.version) for t in topologies] == [("urn:ogf:network:dom:2026:topo", expected)]

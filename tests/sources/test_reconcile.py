@@ -299,6 +299,22 @@ class TestReconcileNamed:
         assert [row.object_id for row in reconcile_named([], dds, "Topology").rows] == ["a", "b", "c"]
 
     @pytest.mark.parametrize(
+        ("wfo", "dds", "expected"),
+        [
+            pytest.param(
+                [NamedSub(subscription_id="s", object_id="a")],
+                [DdsNamed(object_id="a", version="2026-12-02 09:17:49")],
+                "2026-12-02 09:17:49",
+                id="in-both",
+            ),
+            pytest.param([NamedSub(subscription_id="s", object_id="a")], [], None, id="missing-in-dds-has-none"),
+            pytest.param([], [DdsNamed(object_id="a")], None, id="dds-without-version"),
+        ],
+    )
+    def test_version_comes_from_the_dds(self, wfo, dds, expected):
+        assert reconcile_named(wfo, dds, "Topology").rows[0].version == expected
+
+    @pytest.mark.parametrize(
         ("object_id", "expected"),
         [
             pytest.param("urn:ogf:network:dom:2024:topo", "dom:2024:topo", id="prefix-dropped"),
