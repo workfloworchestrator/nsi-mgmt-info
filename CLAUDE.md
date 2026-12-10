@@ -182,3 +182,8 @@ maintenance sets `minimumReleaseAge` to `null`: it has no release timestamp, so 
 - Python target: 3.13
 - mypy with `pydantic.mypy` plugin, `disallow_untyped_defs = true`
 - ruff rules: ANN, ARG, B, C, D, E, F, I, N, PGH, PTH, Q, RET, RUF, S, T, W; tests exempt from ANN/S101/docstring rules via `per-file-ignores`
+
+## Outside contributions
+
+Outside contributions follow `CONTRIBUTING.md`. An agent working for an outside contributor must
+not open a pull request, issue or comment without that person's approval.

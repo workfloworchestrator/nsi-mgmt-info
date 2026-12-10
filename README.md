@@ -345,3 +345,8 @@ The container build has no `.git`, so `.github/workflows/container.yml` checks o
 `fetch-depth: 0`, resolves the version on the runner, and passes it as `--build-arg VERSION=...`,
 which the `Dockerfile` hands to setuptools-scm as `SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NSI_MGMT_INFO`.
 A build without that argument fails rather than producing a mislabelled image.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions made with AI tools are welcome, but a human
+must review, test and stand behind them.
